@@ -31,13 +31,26 @@ AIRTM_ACCOUNT = os.getenv("AIRTM_ACCOUNT", "mswdyabrahym262@gmail.com")
 # ==============================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.getenv("DATA_FILE", os.path.join(BASE_DIR, "store_bot_subscriptions.json"))
+STORE_DATA_FILE = os.getenv("STORE_DATA_FILE", os.path.join(BASE_DIR, "store_catalog_delivery.json"))
 
 TRIAL_DAYS = 30
 PLAN_DAYS = 30
 MAX_STORED_LINKS = 15
+MAX_PRODUCTS = 50
+MAX_ORDERS = 200
 LINK_TIMEOUT_SECONDS = 8
 RATE_LIMIT_SECONDS = 2.0
 MAX_INPUT_LENGTH = 1000
+
+CURRENCIES = [
+    ("USD ($)", "$"),
+    ("EUR (€)", "€"),
+    ("SAR (ر.س)", "ر.س"),
+    ("DZD (د.ج)", "د.ج"),
+    ("TND (د.ت)", "د.ت"),
+    ("LYD (د.ل)", "د.ل"),
+    ("EGP (ج.م)", "ج.م"),
+]
 
 if not BOT_TOKEN or BOT_TOKEN == "ضع_توكن_البوت_الجديد_هنا":
     raise ValueError("يرجى وضع BOT_TOKEN الصحيح في أعلى الكود قبل التشغيل.")
@@ -63,15 +76,24 @@ TEXTS = {
             "• فترة تجريبية مجانية: 30 يوماً كاملة.\n"
             "• الاشتراك الشهري بعد التجربة: 5$ شهرياً.\n"
             "• طرق الدفع: PayPal (أساسي)، Binance (ثانٍ)، AirTM (ثالث).\n"
-            "• ميزة المتاجر: فحص الروابط والصفحات بسرعة وتنبيهات الحالة.\n"
+            "• ميزات المتاجر: الأسعار والعملات لكل الدول، التوصيل، المنتجات، الطلبات، وفحص الروابط.\n"
             "• واتساب الإدارة المباشر: {wa_num} ({wa_link})"
         ),
         "btn_status": "حالة الاشتراك",
         "btn_renew": "اشتراك / تجديد 5$ (30 يوماً)",
         "btn_check_links": "فحص روابط المتجر",
+        "btn_delivery_prices": "الأسعار والتوصيل",
+        "btn_products": "إدارة المنتجات",
+        "btn_orders": "استقبال الطلبات",
         "btn_support": "خدمة العملاء والدعم / الآراء",
         "btn_lang": "تغيير اللغة",
-        "status_msg": "حالة الاشتراك: {status}\nتاريخ الانتهاء: {exp}\nالروابط المحفوظة: {links_count}",
+        "status_msg": (
+            "حالة الاشتراك: {status}\n"
+            "تاريخ الانتهاء: {exp}\n"
+            "الروابط المحفوظة: {links_count}\n"
+            "المنتجات المحفوظة: {products_count}\n"
+            "الطلبات المسجلة: {orders_count}"
+        ),
         "active": "نشط",
         "expired": "منتهي",
         "expired_block": "انتهت فترة اشتراكك. جدّد باقة الـ 5$ لمدة 30 يوماً عبر PayPal أو Binance أو AirTM لمواصلة الاستخدام.",
@@ -99,6 +121,39 @@ TEXTS = {
         "approved_msg": "تم تفعيل/تجديد اشتراكك بنجاح لمدة 30 يوماً إضافية! تاريخ الانتهاء الجديد: {exp}",
         "rate_limit": "يرجى التمهل قليلاً بين الرسائل.",
         "empty_input": "يرجى إدخال نص واضح وغير فارغ.",
+        "delivery_menu_title": "إعدادات الأسعار والتوصيل (لكل الدول):",
+        "delivery_card_header": "بطاقة الأسعار والتوصيل الجاهزة للمشاركة:",
+        "not_set": "غير محدد بعد",
+        "ask_currency_custom": "أرسل رمز العملة أو اسمها لبلدك (مثال: AED، MAD، KWD، QAR، أو اسم العملة):",
+        "ask_delivery_price": "أرسل سعر التوصيل الافتراضي كرقم (مثال: 500 أو 5 أو 0 للتوصيل المجاني):",
+        "ask_delivery_regions": "أرسل المناطق أو الولايات أو الدول المتاح التوصيل إليها (مثال: جميع الولايات، أو الجزائر والوادي، أو دول الخليج):",
+        "ask_delivery_time": "أرسل مدة التوصيل المتوقعة (مثال: 24–48 ساعة أو 2–5 أيام عمل):",
+        "saved_ok": "تم الحفظ بنجاح!",
+        "products_menu_title": "إدارة المنتجات والأسعار:",
+        "ask_add_product": (
+            "أرسل بيانات المنتج في سطر واحد أو عدة أسطر بالصيغة التالية:\n"
+            "اسم المنتج - السعر\n"
+            "مثال: قميص قطني - 2500\n"
+            "أو: سماعة لاسلكية - 19.99"
+        ),
+        "bad_product_format": "صيغة غير واضحة. أرسل الاسم والسعر مثل: منتج تجريبي - 1500",
+        "products_empty": "لا توجد منتجات مضافة حالياً.",
+        "ask_edit_price": "أرسل رقم المنتج والسعر الجديد مفصولين بمسافة أو شرطة (مثال: 1 3000 أو 1 - 29.99):",
+        "ask_delete_product": "أرسل رقم المنتج الذي تريد حذفه (مثال: 1):",
+        "ask_toggle_stock": "أرسل رقم المنتج لتبديل حالته بين (متوفر / نفد المخزون) (مثال: 1):",
+        "invalid_product_num": "رقم المنتج غير صحيح.",
+        "in_stock": "متوفر",
+        "out_of_stock": "نفد المخزون",
+        "orders_menu_title": "نظام استقبال الطلبات وحساب الفاتورة:",
+        "ask_new_order": (
+            "أدخل تفاصيل الطلب في سطر واحد أو أسطر مرتبة بالصيغة التالية:\n"
+            "رقم_المنتج | الكمية | اسم_المشتري_والهاتف_والمنطقة\n"
+            "مثال:\n"
+            "1 | 2 | أحمد - 0550000000 - الوادي"
+        ),
+        "bad_order_format": "صيغة الطلب غير واضحة. استخدم:\nرقم_المنتج | الكمية | اسم_المشتري_والهاتف_والمنطقة",
+        "orders_empty": "لا توجد طلبات محفوظة حالياً.",
+        "order_created_ok": "تم تسجيل الطلب وحساب الفاتورة بنجاح!",
     },
     "en": {
         "choose_lang": "Choose language / اختر لغتك / 选择语言 / Elegir idioma / Choisir la langue:",
@@ -107,15 +162,24 @@ TEXTS = {
             "• Free trial: 30 full days.\n"
             "• Monthly plan after trial: $5/month.\n"
             "• Payment options: PayPal (Primary), Binance (Secondary), AirTM (Third).\n"
-            "• Store feature: Fast link & page health checker.\n"
+            "• Store features: Global currencies & pricing, delivery info, products, orders & link checks.\n"
             "• Direct WhatsApp: {wa_num} ({wa_link})"
         ),
         "btn_status": "Subscription Status",
         "btn_renew": "Subscribe / Renew $5 (30 Days)",
         "btn_check_links": "Check Store Links",
+        "btn_delivery_prices": "Prices & Delivery",
+        "btn_products": "Manage Products",
+        "btn_orders": "Orders & Invoices",
         "btn_support": "Customer Support & Feedback",
         "btn_lang": "Change Language",
-        "status_msg": "Status: {status}\nExpires on: {exp}\nSaved links: {links_count}",
+        "status_msg": (
+            "Status: {status}\n"
+            "Expires on: {exp}\n"
+            "Saved links: {links_count}\n"
+            "Saved products: {products_count}\n"
+            "Recorded orders: {orders_count}"
+        ),
         "active": "Active",
         "expired": "Expired",
         "expired_block": "Your subscription has expired. Renew the $5/30-day plan via PayPal, Binance, or AirTM to continue.",
@@ -143,6 +207,34 @@ TEXTS = {
         "approved_msg": "Your subscription is active for 30 more days! New expiration date: {exp}",
         "rate_limit": "Please slow down slightly between requests.",
         "empty_input": "Please enter a valid non-empty message.",
+        "delivery_menu_title": "Global Prices & Delivery Settings:",
+        "delivery_card_header": "Ready-to-share Prices & Delivery Card:",
+        "not_set": "Not set yet",
+        "ask_currency_custom": "Send your currency symbol or code (e.g., AED, MAD, GBP, CAD):",
+        "ask_delivery_price": "Send the default delivery fee as a number (e.g., 5, 10, or 0 for free delivery):",
+        "ask_delivery_regions": "Send available regions, states/provinces, or countries (e.g., All regions, US & Canada):",
+        "ask_delivery_time": "Send estimated delivery time (e.g., 24-48 hours or 2-5 business days):",
+        "saved_ok": "Saved successfully!",
+        "products_menu_title": "Product & Price Management:",
+        "ask_add_product": "Send product name and price separated by a dash, e.g.:\nWireless Earbuds - 29.99",
+        "bad_product_format": "Invalid format. Use: Product Name - Price",
+        "products_empty": "No products added yet.",
+        "ask_edit_price": "Send product number and new price (e.g., 1 34.99):",
+        "ask_delete_product": "Send product number to delete (e.g., 1):",
+        "ask_toggle_stock": "Send product number to toggle stock status (In Stock / Out of Stock):",
+        "invalid_product_num": "Invalid product number.",
+        "in_stock": "In Stock",
+        "out_of_stock": "Out of Stock",
+        "orders_menu_title": "Orders & Auto-Invoice System:",
+        "ask_new_order": (
+            "Send order details using this format:\n"
+            "Product_Number | Quantity | Buyer_Name_Phone_Location\n"
+            "Example:\n"
+            "1 | 2 | John - +15550199 - New York"
+        ),
+        "bad_order_format": "Invalid order format. Use:\nProduct_Number | Quantity | Buyer_Name_Phone_Location",
+        "orders_empty": "No orders recorded yet.",
+        "order_created_ok": "Order recorded and invoice calculated!",
     },
     "zh": {
         "choose_lang": "选择语言 / Choose language / اختر لغتك / Elegir idioma / Choisir la langue:",
@@ -151,15 +243,24 @@ TEXTS = {
             "• 免费试用：完整30天。\n"
             "• 试用后月费：每月 $5。\n"
             "• 支付方式：PayPal（首选）、Binance（备选）、AirTM（第三选项）。\n"
-            "• 店铺功能：快速检测店铺链接与页面状态。\n"
+            "• 店铺功能：全球货币与定价、配送说明、商品管理、订单核算、链接检测。\n"
             "• 管理员 WhatsApp：{wa_num} ({wa_link})"
         ),
         "btn_status": "订阅状态",
         "btn_renew": "订阅 / 续费 $5（30天）",
         "btn_check_links": "检测店铺链接",
+        "btn_delivery_prices": "价格与配送",
+        "btn_products": "商品管理",
+        "btn_orders": "订单与账单",
         "btn_support": "客服支持与意见反馈",
         "btn_lang": "切换语言",
-        "status_msg": "状态：{status}\n到期日期：{exp}\n已保存链接：{links_count}",
+        "status_msg": (
+            "状态：{status}\n"
+            "到期日期：{exp}\n"
+            "已保存链接：{links_count}\n"
+            "已保存商品：{products_count}\n"
+            "已记录订单：{orders_count}"
+        ),
         "active": "有效",
         "expired": "已过期",
         "expired_block": "您的订阅已过期。请通过 PayPal、Binance 或 AirTM 续费 $5（30天）以继续使用。",
@@ -187,6 +288,29 @@ TEXTS = {
         "approved_msg": "您的订阅已成功续费30天！新到期日期：{exp}",
         "rate_limit": "操作过于频繁，请稍后再试。",
         "empty_input": "请输入有效的文本内容。",
+        "delivery_menu_title": "全球价格与配送设置：",
+        "delivery_card_header": "可一键分享的价格与配送信息：",
+        "not_set": "暂未设置",
+        "ask_currency_custom": "请输入您的货币符号或代码（例如：CNY、¥、HKD、SGD）：",
+        "ask_delivery_price": "请输入默认配送费数字（例如：10 或 0 表示包邮）：",
+        "ask_delivery_regions": "请输入可配送地区、省份或国家：",
+        "ask_delivery_time": "请输入预计送达时间（例如：24-48小时 或 2-5个工作日）：",
+        "saved_ok": "保存成功！",
+        "products_menu_title": "商品与价格管理：",
+        "ask_add_product": "请用短横线分隔发送商品名称和价格，例如：\n无线耳机 - 29.99",
+        "bad_product_format": "格式不正确，请使用：商品名称 - 价格",
+        "products_empty": "暂无商品。",
+        "ask_edit_price": "请输入商品编号和新价格（例如：1 35.00）：",
+        "ask_delete_product": "请输入要删除的商品编号（例如：1）：",
+        "ask_toggle_stock": "请输入商品编号以切换库存状态（有货 / 缺货）：",
+        "invalid_product_num": "商品编号无效。",
+        "in_stock": "有货",
+        "out_of_stock": "缺货",
+        "orders_menu_title": "订单接收与自动算账：",
+        "ask_new_order": "请按格式发送订单：\n商品编号 | 数量 | 买家姓名电话地区\n示例：\n1 | 2 | 李明 - 13800000000 - 上海",
+        "bad_order_format": "订单格式不正确，请使用：\n商品编号 | 数量 | 买家姓名电话地区",
+        "orders_empty": "暂无已记录订单。",
+        "order_created_ok": "订单已记录并自动计算总金额！",
     },
     "es": {
         "choose_lang": "Elegir idioma / Choose language / اختر لغتك / 选择语言 / Choisir la langue:",
@@ -195,15 +319,24 @@ TEXTS = {
             "• Prueba gratuita: 30 días completos.\n"
             "• Plan mensual tras la prueba: $5/mes.\n"
             "• Métodos de pago: PayPal (Principal), Binance (Secundario), AirTM (Tercero).\n"
-            "• Función para tiendas: Revisión rápida de enlaces y páginas.\n"
+            "• Funciones: Precios y monedas globales, envíos, productos, pedidos y enlaces.\n"
             "• WhatsApp directo: {wa_num} ({wa_link})"
         ),
         "btn_status": "Estado de Suscripción",
         "btn_renew": "Suscribirse / Renovar $5 (30 días)",
         "btn_check_links": "Revisar Enlaces de Tienda",
+        "btn_delivery_prices": "Precios y Envíos",
+        "btn_products": "Gestionar Productos",
+        "btn_orders": "Pedidos y Totales",
         "btn_support": "Soporte al Cliente y Opiniones",
         "btn_lang": "Cambiar Idioma",
-        "status_msg": "Estado: {status}\nVence el: {exp}\nEnlaces guardados: {links_count}",
+        "status_msg": (
+            "Estado: {status}\n"
+            "Vence el: {exp}\n"
+            "Enlaces guardados: {links_count}\n"
+            "Productos guardados: {products_count}\n"
+            "Pedidos registrados: {orders_count}"
+        ),
         "active": "Activa",
         "expired": "Vencida",
         "expired_block": "Tu suscripción ha vencido. Renueva el plan de $5 (30 días) por PayPal, Binance o AirTM para continuar.",
@@ -231,6 +364,29 @@ TEXTS = {
         "approved_msg": "¡Tu suscripción está activa por 30 días más! Nueva fecha de vencimiento: {exp}",
         "rate_limit": "Por favor, espera un momento entre mensajes.",
         "empty_input": "Por favor, escribe un mensaje válido.",
+        "delivery_menu_title": "Configuración de Precios y Envíos:",
+        "delivery_card_header": "Tarjeta de Precios y Envíos lista para compartir:",
+        "not_set": "Sin configurar",
+        "ask_currency_custom": "Envía el símbolo o código de tu moneda (ej.: MXN, ARS, COP, CLP):",
+        "ask_delivery_price": "Envía el costo de envío predeterminado como número (ej.: 5 o 0 para envío gratis):",
+        "ask_delivery_regions": "Envía las zonas, provincias o países disponibles para envío:",
+        "ask_delivery_time": "Envía el tiempo estimado de entrega (ej.: 24-48 horas o 2-5 días hábiles):",
+        "saved_ok": "¡Guardado correctamente!",
+        "products_menu_title": "Gestión de Productos y Precios:",
+        "ask_add_product": "Envía nombre y precio separados por guion, ej.:\nCamiseta básica - 19.99",
+        "bad_product_format": "Formato no válido. Usa: Nombre - Precio",
+        "products_empty": "No hay productos guardados.",
+        "ask_edit_price": "Envía el número de producto y el nuevo precio (ej.: 1 24.99):",
+        "ask_delete_product": "Envía el número de producto a eliminar (ej.: 1):",
+        "ask_toggle_stock": "Envía el número de producto para cambiar disponibilidad:",
+        "invalid_product_num": "Número de producto no válido.",
+        "in_stock": "Disponible",
+        "out_of_stock": "Agotado",
+        "orders_menu_title": "Recepción de Pedidos y Cálculo:",
+        "ask_new_order": "Envía el pedido así:\nNum_Producto | Cantidad | Nombre_Tel_Zona\nEjemplo:\n1 | 2 | Carlos - +5255000000 - CDMX",
+        "bad_order_format": "Formato no válido. Usa:\nNum_Producto | Cantidad | Nombre_Tel_Zona",
+        "orders_empty": "No hay pedidos registrados.",
+        "order_created_ok": "¡Pedido registrado y total calculado!",
     },
     "fr": {
         "choose_lang": "Choisir la langue / Choose language / اختر لغتك / 选择语言 / Elegir idioma :",
@@ -239,15 +395,24 @@ TEXTS = {
             "• Essai gratuit : 30 jours complets.\n"
             "• Offre mensuelle après essai : 5$/mois.\n"
             "• Paiement : PayPal (Principal), Binance (Secondaire), AirTM (Troisième).\n"
-            "• Fonction boutique : Vérification rapide des liens et pages.\n"
+            "• Fonctions : Prix et devises mondiales, livraison, produits, commandes et liens.\n"
             "• WhatsApp direct : {wa_num} ({wa_link})"
         ),
         "btn_status": "Statut de l'Abonnement",
         "btn_renew": "S'abonner / Renouveler 5$ (30 jours)",
         "btn_check_links": "Vérifier les Liens Boutique",
+        "btn_delivery_prices": "Prix & Livraison",
+        "btn_products": "Gérer les Produits",
+        "btn_orders": "Commandes & Totaux",
         "btn_support": "Support Client et Avis",
         "btn_lang": "Changer de Langue",
-        "status_msg": "Statut : {status}\nExpire le : {exp}\nLiens enregistrés : {links_count}",
+        "status_msg": (
+            "Statut : {status}\n"
+            "Expire le : {exp}\n"
+            "Liens enregistrés : {links_count}\n"
+            "Produits enregistrés : {products_count}\n"
+            "Commandes enregistrées : {orders_count}"
+        ),
         "active": "Actif",
         "expired": "Expiré",
         "expired_block": "Votre abonnement a expiré. Renouvelez l'offre 5$ (30 jours) via PayPal, Binance ou AirTM pour continuer.",
@@ -275,6 +440,29 @@ TEXTS = {
         "approved_msg": "Votre abonnement est actif pendant 30 jours de plus ! Nouvelle date d'expiration : {exp}",
         "rate_limit": "Veuillez patienter quelques instants entre vos messages.",
         "empty_input": "Veuillez saisir un message valide.",
+        "delivery_menu_title": "Paramètres Prix & Livraison :",
+        "delivery_card_header": "Fiche Prix & Livraison prête à partager :",
+        "not_set": "Non défini",
+        "ask_currency_custom": "Envoyez le symbole ou code de votre devise (ex. : MAD, CHF, CAD) :",
+        "ask_delivery_price": "Envoyez les frais de livraison par défaut en chiffre (ex. : 5 ou 0 pour gratuit) :",
+        "ask_delivery_regions": "Envoyez les zones, wilayas/régions ou pays de livraison :",
+        "ask_delivery_time": "Envoyez le délai de livraison estimé (ex. : 24-48h ou 2-5 jours ouvrés) :",
+        "saved_ok": "Enregistré avec succès !",
+        "products_menu_title": "Gestion des Produits & Prix :",
+        "ask_add_product": "Envoyez le nom et le prix séparés par un tiret, ex. :\nT-shirt coton - 2500",
+        "bad_product_format": "Format invalide. Utilisez : Nom - Prix",
+        "products_empty": "Aucun produit enregistré.",
+        "ask_edit_price": "Envoyez le numéro du produit et le nouveau prix (ex. : 1 3000) :",
+        "ask_delete_product": "Envoyez le numéro du produit à supprimer (ex. : 1) :",
+        "ask_toggle_stock": "Envoyez le numéro du produit pour changer la disponibilité :",
+        "invalid_product_num": "Numéro de produit invalide.",
+        "in_stock": "En stock",
+        "out_of_stock": "Rupture",
+        "orders_menu_title": "Commandes & Calcul Automatique :",
+        "ask_new_order": "Envoyez la commande ainsi :\nNum_Produit | Quantité | Nom_Tel_Zone\nExemple :\n1 | 2 | Karim - 0660000000 - Alger",
+        "bad_order_format": "Format invalide. Utilisez :\nNum_Produit | Quantité | Nom_Tel_Zone",
+        "orders_empty": "Aucune commande enregistrée.",
+        "order_created_ok": "Commande enregistrée et total calculé !",
     },
 }
 
@@ -434,11 +622,169 @@ class SubscriptionCore:
         return total, active
 
 
+# ==============================================================================
+# 6. مخزن بيانات المتجر: العملات والتوصيل والمنتجات والطلبات
+# ==============================================================================
+class StoreCatalogCore:
+    def __init__(self, path: str):
+        self.path = path
+        self._lock = threading.RLock()
+        parent_dir = os.path.dirname(self.path)
+        if parent_dir:
+            os.makedirs(parent_dir, exist_ok=True)
+        if not os.path.exists(self.path):
+            self._save({})
+
+    def _load(self) -> dict:
+        with self._lock:
+            if not os.path.exists(self.path):
+                return {}
+            try:
+                with open(self.path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                return data if isinstance(data, dict) else {}
+            except Exception:
+                return {}
+
+    def _save(self, data: dict) -> None:
+        with self._lock:
+            tmp_path = f"{self.path}.tmp"
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_path, self.path)
+
+    def get_store(self, user_key: str) -> dict:
+        with self._lock:
+            data = self._load()
+            if user_key not in data:
+                data[user_key] = {
+                    "currency": "$",
+                    "delivery_price": None,
+                    "delivery_regions": None,
+                    "delivery_time": None,
+                    "products": [],
+                    "orders": [],
+                }
+                self._save(data)
+            else:
+                changed = False
+                for k, default_val in [
+                    ("currency", "$"),
+                    ("delivery_price", None),
+                    ("delivery_regions", None),
+                    ("delivery_time", None),
+                    ("products", []),
+                    ("orders", []),
+                ]:
+                    if k not in data[user_key]:
+                        data[user_key][k] = default_val
+                        changed = True
+                if changed:
+                    self._save(data)
+            return data[user_key]
+
+    def update_field(self, user_key: str, field: str, value) -> dict:
+        with self._lock:
+            store = self.get_store(user_key)
+            data = self._load()
+            store[field] = value
+            data[user_key] = store
+            self._save(data)
+            return store
+
+    def add_products(self, user_key: str, new_items: list[dict]) -> list[dict]:
+        with self._lock:
+            store = self.get_store(user_key)
+            data = self._load()
+            products = list(store.get("products", []))
+            for item in new_items:
+                if len(products) >= MAX_PRODUCTS:
+                    break
+                item.setdefault("in_stock", True)
+                products.append(item)
+            store["products"] = products
+            data[user_key] = store
+            self._save(data)
+            return products
+
+    def edit_product_price(self, user_key: str, idx_1_based: int, new_price: str) -> bool:
+        with self._lock:
+            store = self.get_store(user_key)
+            data = self._load()
+            products = list(store.get("products", []))
+            if idx_1_based < 1 or idx_1_based > len(products):
+                return False
+            products[idx_1_based - 1]["price"] = new_price
+            store["products"] = products
+            data[user_key] = store
+            self._save(data)
+            return True
+
+    def toggle_product_stock(self, user_key: str, idx_1_based: int) -> bool:
+        with self._lock:
+            store = self.get_store(user_key)
+            data = self._load()
+            products = list(store.get("products", []))
+            if idx_1_based < 1 or idx_1_based > len(products):
+                return False
+            current = bool(products[idx_1_based - 1].get("in_stock", True))
+            products[idx_1_based - 1]["in_stock"] = not current
+            store["products"] = products
+            data[user_key] = store
+            self._save(data)
+            return True
+
+    def delete_product(self, user_key: str, idx_1_based: int) -> bool:
+        with self._lock:
+            store = self.get_store(user_key)
+            data = self._load()
+            products = list(store.get("products", []))
+            if idx_1_based < 1 or idx_1_based > len(products):
+                return False
+            products.pop(idx_1_based - 1)
+            store["products"] = products
+            data[user_key] = store
+            self._save(data)
+            return True
+
+    def add_order(self, user_key: str, order_obj: dict) -> list[dict]:
+        with self._lock:
+            store = self.get_store(user_key)
+            data = self._load()
+            orders = list(store.get("orders", []))
+            orders.append(order_obj)
+            orders = orders[-MAX_ORDERS:]
+            store["orders"] = orders
+            data[user_key] = store
+            self._save(data)
+            return orders
+
+
 core = SubscriptionCore(DATA_FILE)
+store_core = StoreCatalogCore(STORE_DATA_FILE)
 
 # ==============================================================================
-# 6. دوال المساعدة والواجهات والرسائل الإدارية
+# 7. دوال المساعدة والواجهات والرسائل الإدارية
 # ==============================================================================
+def _parse_number(val) -> float | None:
+    if val is None:
+        return None
+    s = str(val).strip().replace(",", ".")
+    cleaned = "".join(ch for ch in s if ch.isdigit() or ch == ".")
+    if not cleaned:
+        return None
+    try:
+        return float(cleaned)
+    except Exception:
+        return None
+
+
+def _fmt_num(num: float) -> str:
+    if abs(num - round(num)) < 1e-9:
+        return str(int(round(num)))
+    return f"{num:.2f}".rstrip("0").rstrip(".")
+
+
 def get_texts(user_key: str, tg_lang: str | None = None) -> dict:
     default_lang = "ar"
     if tg_lang:
@@ -478,13 +824,132 @@ def build_language_keyboard() -> types.InlineKeyboardMarkup:
 def build_main_keyboard(t: dict) -> types.InlineKeyboardMarkup:
     kb = types.InlineKeyboardMarkup(row_width=1)
     kb.add(
+        types.InlineKeyboardButton(t["btn_delivery_prices"], callback_data="act_delivery_prices"),
+        types.InlineKeyboardButton(t["btn_products"], callback_data="act_products"),
+        types.InlineKeyboardButton(t["btn_orders"], callback_data="act_orders"),
+        types.InlineKeyboardButton(t["btn_check_links"], callback_data="act_check_links"),
         types.InlineKeyboardButton(t["btn_status"], callback_data="act_status"),
         types.InlineKeyboardButton(t["btn_renew"], callback_data="act_renew"),
-        types.InlineKeyboardButton(t["btn_check_links"], callback_data="act_check_links"),
         types.InlineKeyboardButton(t["btn_support"], callback_data="act_support"),
         types.InlineKeyboardButton(t["btn_lang"], callback_data="act_lang"),
     )
     return kb
+
+
+def build_currency_keyboard() -> types.InlineKeyboardMarkup:
+    kb = types.InlineKeyboardMarkup(row_width=2)
+    buttons = [
+        types.InlineKeyboardButton(label, callback_data=f"cur_{sym}")
+        for label, sym in CURRENCIES
+    ]
+    kb.add(*buttons)
+    kb.add(types.InlineKeyboardButton("🌍 عملة أخرى / Other", callback_data="cur_custom"))
+    return kb
+
+
+def build_delivery_keyboard(lang: str) -> types.InlineKeyboardMarkup:
+    kb = types.InlineKeyboardMarkup(row_width=2)
+    if lang == "en":
+        kb.add(
+            types.InlineKeyboardButton("💱 Currency", callback_data="del_cur"),
+            types.InlineKeyboardButton("🚚 Delivery Fee", callback_data="del_price"),
+            types.InlineKeyboardButton("📍 Regions/States", callback_data="del_regions"),
+            types.InlineKeyboardButton("⏱ Delivery Time", callback_data="del_time"),
+        )
+        kb.add(types.InlineKeyboardButton("📋 Ready Card", callback_data="del_card"))
+        kb.add(types.InlineKeyboardButton("⬅️ Main Menu", callback_data="back_main"))
+    else:
+        kb.add(
+            types.InlineKeyboardButton("💱 العملة", callback_data="del_cur"),
+            types.InlineKeyboardButton("🚚 سعر التوصيل", callback_data="del_price"),
+            types.InlineKeyboardButton("📍 المناطق/الولايات", callback_data="del_regions"),
+            types.InlineKeyboardButton("⏱ مدة التوصيل", callback_data="del_time"),
+        )
+        kb.add(types.InlineKeyboardButton("📋 بطاقة الأسعار والتوصيل", callback_data="del_card"))
+        kb.add(types.InlineKeyboardButton("⬅️ القائمة الرئيسية", callback_data="back_main"))
+    return kb
+
+
+def build_products_keyboard(lang: str) -> types.InlineKeyboardMarkup:
+    kb = types.InlineKeyboardMarkup(row_width=2)
+    if lang == "en":
+        kb.add(
+            types.InlineKeyboardButton("➕ Add Product", callback_data="prd_add"),
+            types.InlineKeyboardButton("📦 List Products", callback_data="prd_list"),
+            types.InlineKeyboardButton("💲 Edit Price", callback_data="prd_edit"),
+            types.InlineKeyboardButton("🔄 Stock Status", callback_data="prd_stock"),
+        )
+        kb.add(types.InlineKeyboardButton("🗑 Delete Product", callback_data="prd_del"))
+        kb.add(types.InlineKeyboardButton("⬅️ Main Menu", callback_data="back_main"))
+    else:
+        kb.add(
+            types.InlineKeyboardButton("➕ إضافة منتج", callback_data="prd_add"),
+            types.InlineKeyboardButton("📦 عرض المنتجات", callback_data="prd_list"),
+            types.InlineKeyboardButton("💲 تعديل سعر", callback_data="prd_edit"),
+            types.InlineKeyboardButton("🔄 حالة التوفر", callback_data="prd_stock"),
+        )
+        kb.add(types.InlineKeyboardButton("🗑 حذف منتج", callback_data="prd_del"))
+        kb.add(types.InlineKeyboardButton("⬅️ القائمة الرئيسية", callback_data="back_main"))
+    return kb
+
+
+def build_orders_keyboard(lang: str) -> types.InlineKeyboardMarkup:
+    kb = types.InlineKeyboardMarkup(row_width=2)
+    if lang == "en":
+        kb.add(
+            types.InlineKeyboardButton("🧾 New Order", callback_data="ord_new"),
+            types.InlineKeyboardButton("📑 Recent Orders", callback_data="ord_list"),
+        )
+        kb.add(types.InlineKeyboardButton("⬅️ Main Menu", callback_data="back_main"))
+    else:
+        kb.add(
+            types.InlineKeyboardButton("🧾 تسجيل طلب جديد", callback_data="ord_new"),
+            types.InlineKeyboardButton("📑 سجل الطلبات", callback_data="ord_list"),
+        )
+        kb.add(types.InlineKeyboardButton("⬅️ القائمة الرئيسية", callback_data="back_main"))
+    return kb
+
+
+def format_delivery_card(store: dict, t: dict) -> str:
+    cur = store.get("currency") or "$"
+    fee = store.get("delivery_price")
+    regions = store.get("delivery_regions") or t["not_set"]
+    eta = store.get("delivery_time") or t["not_set"]
+    fee_str = f"{fee} {cur}" if fee is not None and str(fee).strip() != "" else t["not_set"]
+
+    return (
+        f"{t['delivery_card_header']}\n"
+        f"• العملة / Currency: {cur}\n"
+        f"• سعر التوصيل / Delivery: {fee_str}\n"
+        f"• المناطق / Regions: {regions}\n"
+        f"• المدة / ETA: {eta}"
+    )
+
+
+def format_products_list(store: dict, t: dict) -> str:
+    products = store.get("products", [])
+    if not products:
+        return t["products_empty"]
+    cur = store.get("currency") or "$"
+    lines = [f"{t['products_menu_title']}"]
+    for idx, p in enumerate(products, start=1):
+        stock_label = t["in_stock"] if p.get("in_stock", True) else t["out_of_stock"]
+        lines.append(f"{idx}. {p.get('name', '-')} — {p.get('price', '-')} {cur} [{stock_label}]")
+    return "\n".join(lines)
+
+
+def format_orders_list(store: dict, t: dict) -> str:
+    orders = store.get("orders", [])
+    if not orders:
+        return t["orders_empty"]
+    cur = store.get("currency") or "$"
+    lines = [f"{t['orders_menu_title']}"]
+    for idx, o in enumerate(orders[-10:], start=1):
+        lines.append(
+            f"{idx}. {o.get('product_name', '-')} ×{o.get('qty', 1)} | "
+            f"{o.get('buyer_info', '-')} | Total: {o.get('total_str', '-')} {cur}"
+        )
+    return "\n".join(lines)
 
 
 def check_single_url(url: str) -> str:
@@ -517,9 +982,8 @@ def send_welcome_and_menu(chat_id: int, user_key: str, tg_lang: str | None = Non
         reply_markup=build_main_keyboard(t),
         disable_web_page_preview=True,
     )
-
 # ==============================================================================
-# 7. معالجات الأوامر والأزرار والرسائل
+# 8. معالجات الأوامر والأزرار والرسائل
 # ==============================================================================
 @bot.message_handler(commands=["start", "language", "lang"])
 def cmd_start(message: types.Message) -> None:
@@ -572,7 +1036,14 @@ def handle_callbacks(call: types.CallbackQuery) -> None:
         return
 
     user = core.get_or_create_user(user_key, getattr(call.from_user, "language_code", None))
-    t = TEXTS.get(user.get("lang", "ar"), TEXTS["ar"])
+    lang = user.get("lang", "ar")
+    t = TEXTS.get(lang, TEXTS["ar"])
+    store = store_core.get_store(user_key)
+
+    if data == "back_main":
+        bot.answer_callback_query(call.id)
+        send_welcome_and_menu(call.message.chat.id, user_key)
+        return
 
     if data == "act_lang":
         bot.answer_callback_query(call.id)
@@ -585,6 +1056,8 @@ def handle_callbacks(call: types.CallbackQuery) -> None:
             status=status_label,
             exp=user.get("expires_at", "-"),
             links_count=len(user.get("links", [])),
+            products_count=len(store.get("products", [])),
+            orders_count=len(store.get("orders", [])),
         )
         bot.answer_callback_query(call.id)
         bot.send_message(call.message.chat.id, msg, reply_markup=build_main_keyboard(t))
@@ -612,6 +1085,172 @@ def handle_callbacks(call: types.CallbackQuery) -> None:
         bot.send_message(call.message.chat.id, ask_text)
         return
 
+    if data == "act_delivery_prices":
+        if not core.is_active(user):
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id, t["expired_block"], reply_markup=build_main_keyboard(t))
+            return
+        core.set_state(user_key, None)
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            f"{t['delivery_menu_title']}\n\n{format_delivery_card(store, t)}",
+            reply_markup=build_delivery_keyboard(lang),
+        )
+        return
+
+    if data == "del_cur":
+        bot.answer_callback_query(call.id)
+        bot.send_message(call.message.chat.id, "💱 اختر العملة / Choose currency:", reply_markup=build_currency_keyboard())
+        return
+
+    if data.startswith("cur_"):
+        chosen = data.split("_", 1)[1]
+        bot.answer_callback_query(call.id)
+        if chosen == "custom":
+            core.set_state(user_key, "waiting_custom_currency")
+            bot.send_message(call.message.chat.id, t["ask_currency_custom"])
+        else:
+            store_core.update_field(user_key, "currency", chosen)
+            updated = store_core.get_store(user_key)
+            bot.send_message(
+                call.message.chat.id,
+                f"{t['saved_ok']}\n\n{format_delivery_card(updated, t)}",
+                reply_markup=build_delivery_keyboard(lang),
+            )
+        return
+
+    if data == "del_price":
+        core.set_state(user_key, "waiting_delivery_price")
+        bot.answer_callback_query(call.id)
+        bot.send_message(call.message.chat.id, t["ask_delivery_price"])
+        return
+
+    if data == "del_regions":
+        core.set_state(user_key, "waiting_delivery_regions")
+        bot.answer_callback_query(call.id)
+        bot.send_message(call.message.chat.id, t["ask_delivery_regions"])
+        return
+
+    if data == "del_time":
+        core.set_state(user_key, "waiting_delivery_time")
+        bot.answer_callback_query(call.id)
+        bot.send_message(call.message.chat.id, t["ask_delivery_time"])
+        return
+
+    if data == "del_card":
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            format_delivery_card(store, t),
+            reply_markup=build_delivery_keyboard(lang),
+        )
+        return
+
+    if data == "act_products":
+        if not core.is_active(user):
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id, t["expired_block"], reply_markup=build_main_keyboard(t))
+            return
+        core.set_state(user_key, None)
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            format_products_list(store, t),
+            reply_markup=build_products_keyboard(lang),
+        )
+        return
+
+    if data == "prd_add":
+        core.set_state(user_key, "waiting_add_product")
+        bot.answer_callback_query(call.id)
+        bot.send_message(call.message.chat.id, t["ask_add_product"])
+        return
+
+    if data == "prd_list":
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            format_products_list(store, t),
+            reply_markup=build_products_keyboard(lang),
+        )
+        return
+
+    if data == "prd_edit":
+        if not store.get("products"):
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id, t["products_empty"], reply_markup=build_products_keyboard(lang))
+            return
+        core.set_state(user_key, "waiting_edit_price")
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            f"{format_products_list(store, t)}\n\n{t['ask_edit_price']}",
+        )
+        return
+
+    if data == "prd_stock":
+        if not store.get("products"):
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id, t["products_empty"], reply_markup=build_products_keyboard(lang))
+            return
+        core.set_state(user_key, "waiting_toggle_stock")
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            f"{format_products_list(store, t)}\n\n{t['ask_toggle_stock']}",
+        )
+        return
+
+    if data == "prd_del":
+        if not store.get("products"):
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id, t["products_empty"], reply_markup=build_products_keyboard(lang))
+            return
+        core.set_state(user_key, "waiting_delete_product")
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            f"{format_products_list(store, t)}\n\n{t['ask_delete_product']}",
+        )
+        return
+
+    if data == "act_orders":
+        if not core.is_active(user):
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id, t["expired_block"], reply_markup=build_main_keyboard(t))
+            return
+        core.set_state(user_key, None)
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            f"{format_orders_list(store, t)}",
+            reply_markup=build_orders_keyboard(lang),
+        )
+        return
+
+    if data == "ord_new":
+        if not store.get("products"):
+            bot.answer_callback_query(call.id)
+            bot.send_message(call.message.chat.id, t["products_empty"], reply_markup=build_products_keyboard(lang))
+            return
+        core.set_state(user_key, "waiting_new_order")
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            f"{format_products_list(store, t)}\n\n{t['ask_new_order']}",
+        )
+        return
+
+    if data == "ord_list":
+        bot.answer_callback_query(call.id)
+        bot.send_message(
+            call.message.chat.id,
+            format_orders_list(store, t),
+            reply_markup=build_orders_keyboard(lang),
+        )
+        return
+
     if data == "act_support":
         core.set_state(user_key, "waiting_support")
         bot.answer_callback_query(call.id)
@@ -632,7 +1271,8 @@ def handle_messages(message: types.Message) -> None:
         return
 
     user = core.get_or_create_user(user_key, getattr(message.from_user, "language_code", None))
-    t = TEXTS.get(user.get("lang", "ar"), TEXTS["ar"])
+    lang = user.get("lang", "ar")
+    t = TEXTS.get(lang, TEXTS["ar"])
     clean = core.clean_text(message.text or "")
 
     if not clean:
@@ -684,6 +1324,188 @@ def handle_messages(message: types.Message) -> None:
         bot.send_message(message.chat.id, report, reply_markup=build_main_keyboard(t))
         return
 
+    if state == "waiting_custom_currency":
+        core.set_state(user_key, None)
+        store = store_core.update_field(user_key, "currency", clean[:20])
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_delivery_card(store, t)}",
+            reply_markup=build_delivery_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_delivery_price":
+        core.set_state(user_key, None)
+        store = store_core.update_field(user_key, "delivery_price", clean[:30])
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_delivery_card(store, t)}",
+            reply_markup=build_delivery_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_delivery_regions":
+        core.set_state(user_key, None)
+        store = store_core.update_field(user_key, "delivery_regions", clean[:300])
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_delivery_card(store, t)}",
+            reply_markup=build_delivery_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_delivery_time":
+        core.set_state(user_key, None)
+        store = store_core.update_field(user_key, "delivery_time", clean[:120])
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_delivery_card(store, t)}",
+            reply_markup=build_delivery_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_add_product":
+        parsed_items = []
+        for line in clean.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            sep = " - " if " - " in line else ("-" if "-" in line else None)
+            if not sep:
+                continue
+            parts = line.rsplit(sep, 1)
+            name = parts[0].strip()[:100]
+            price = parts[1].strip()[:30]
+            if name and price:
+                parsed_items.append({"name": name, "price": price, "in_stock": True})
+
+        if not parsed_items:
+            bot.send_message(message.chat.id, t["bad_product_format"])
+            return
+
+        core.set_state(user_key, None)
+        store_core.add_products(user_key, parsed_items)
+        updated_store = store_core.get_store(user_key)
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_products_list(updated_store, t)}",
+            reply_markup=build_products_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_edit_price":
+        normalized = clean.replace("-", " ").split()
+        if len(normalized) < 2 or not normalized[0].isdigit():
+            bot.send_message(message.chat.id, t["bad_product_format"])
+            return
+        idx = int(normalized[0])
+        new_price = " ".join(normalized[1:])[:30]
+        if not store_core.edit_product_price(user_key, idx, new_price):
+            bot.send_message(message.chat.id, t["invalid_product_num"])
+            return
+        core.set_state(user_key, None)
+        updated_store = store_core.get_store(user_key)
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_products_list(updated_store, t)}",
+            reply_markup=build_products_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_toggle_stock":
+        if not clean.isdigit():
+            bot.send_message(message.chat.id, t["invalid_product_num"])
+            return
+        idx = int(clean)
+        if not store_core.toggle_product_stock(user_key, idx):
+            bot.send_message(message.chat.id, t["invalid_product_num"])
+            return
+        core.set_state(user_key, None)
+        updated_store = store_core.get_store(user_key)
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_products_list(updated_store, t)}",
+            reply_markup=build_products_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_delete_product":
+        if not clean.isdigit():
+            bot.send_message(message.chat.id, t["invalid_product_num"])
+            return
+        idx = int(clean)
+        if not store_core.delete_product(user_key, idx):
+            bot.send_message(message.chat.id, t["invalid_product_num"])
+            return
+        core.set_state(user_key, None)
+        updated_store = store_core.get_store(user_key)
+        bot.send_message(
+            message.chat.id,
+            f"{t['saved_ok']}\n\n{format_products_list(updated_store, t)}",
+            reply_markup=build_products_keyboard(lang),
+        )
+        return
+
+    if state == "waiting_new_order":
+        parts = [p.strip() for p in clean.split("|")]
+        if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
+            bot.send_message(message.chat.id, t["bad_order_format"])
+            return
+
+        store = store_core.get_store(user_key)
+        products = store.get("products", [])
+        p_idx = int(parts[0])
+        qty = int(parts[1])
+        buyer_info = parts[2][:250] if len(parts) >= 3 and parts[2] else "-"
+
+        if p_idx < 1 or p_idx > len(products) or qty < 1:
+            bot.send_message(message.chat.id, t["bad_order_format"])
+            return
+
+        chosen_prod = products[p_idx - 1]
+        unit_num = _parse_number(chosen_prod.get("price"))
+        del_num = _parse_number(store.get("delivery_price")) or 0.0
+        cur = store.get("currency") or "$"
+
+        if unit_num is not None:
+            subtotal = unit_num * qty
+            grand_total = subtotal + del_num
+            total_str = _fmt_num(grand_total)
+            invoice_text = (
+                f"🧾 الفاتورة / Invoice:\n"
+                f"• المنتج / Product: {chosen_prod.get('name', '-')} ({chosen_prod.get('price', '-')} {cur})\n"
+                f"• الكمية / Qty: {qty}\n"
+                f"• التوصيل / Delivery: {_fmt_num(del_num)} {cur}\n"
+                f"• الإجمالي / Total: {total_str} {cur}\n"
+                f"• بيانات المشتري / Buyer: {buyer_info}"
+            )
+        else:
+            total_str = f"{chosen_prod.get('price', '-')} ×{qty} + {store.get('delivery_price') or 0}"
+            invoice_text = (
+                f"🧾 الطلب / Order:\n"
+                f"• المنتج / Product: {chosen_prod.get('name', '-')} ({chosen_prod.get('price', '-')} {cur})\n"
+                f"• الكمية / Qty: {qty}\n"
+                f"• التوصيل / Delivery: {store.get('delivery_price') or 0} {cur}\n"
+                f"• بيانات المشتري / Buyer: {buyer_info}"
+            )
+
+        order_obj = {
+            "product_name": chosen_prod.get("name", "-"),
+            "qty": qty,
+            "buyer_info": buyer_info,
+            "total_str": total_str,
+        }
+        store_core.add_order(user_key, order_obj)
+        core.set_state(user_key, None)
+
+        bot.send_message(
+            message.chat.id,
+            f"{t['order_created_ok']}\n\n{invoice_text}",
+            reply_markup=build_orders_keyboard(lang),
+        )
+        notify_admin(f"طلب جديد مسجل من المستخدم {user_key}:\n{invoice_text}")
+        return
+
     if state == "waiting_support":
         core.set_state(user_key, None)
         bot.send_message(message.chat.id, t["support_received"], reply_markup=build_main_keyboard(t))
@@ -697,7 +1519,7 @@ def handle_messages(message: types.Message) -> None:
     send_welcome_and_menu(message.chat.id, user_key)
 
 # ==============================================================================
-# 8. تشغيل البوت باستمرار
+# 9. تشغيل البوت باستمرار
 # ==============================================================================
 if __name__ == "__main__":
     print("E-Commerce Assistant Bot is running...")
