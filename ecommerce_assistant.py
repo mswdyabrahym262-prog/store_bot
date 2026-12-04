@@ -131,27 +131,25 @@ TEXTS = {
         "saved_ok": "تم الحفظ بنجاح!",
         "products_menu_title": "إدارة المنتجات والأسعار:",
         "ask_add_product": (
-            "أرسل بيانات المنتج في سطر واحد أو عدة أسطر بالصيغة التالية:\n"
-            "اسم المنتج - السعر\n"
-            "مثال: قميص قطني - 2500\n"
-            "أو: سماعة لاسلكية - 19.99"
+            "أرسل اسم المنتج وسعره بأي شكل بسيط، مثلاً:\n"
+            "حلوة 2.5\n"
+            "أو: باب خشب - 1255\n"
+            "أو اكتب اسم المنتج في سطر وسعره في السطر الذي بعده."
         ),
-        "bad_product_format": "صيغة غير واضحة. أرسل الاسم والسعر مثل: منتج تجريبي - 1500",
+        "bad_product_format": "لم أتمكن من معرفة الاسم والسعر. جرّب كتابتها مثل: حلوة 2.5 أو باب خشب - 1255",
         "products_empty": "لا توجد منتجات مضافة حالياً.",
-        "ask_edit_price": "أرسل رقم المنتج والسعر الجديد مفصولين بمسافة أو شرطة (مثال: 1 3000 أو 1 - 29.99):",
+        "ask_edit_price": "أرسل رقم المنتج والسعر الجديد (مثال: 1 3000):",
         "ask_delete_product": "أرسل رقم المنتج الذي تريد حذفه (مثال: 1):",
         "ask_toggle_stock": "أرسل رقم المنتج لتبديل حالته بين (متوفر / نفد المخزون) (مثال: 1):",
         "invalid_product_num": "رقم المنتج غير صحيح.",
         "in_stock": "متوفر",
         "out_of_stock": "نفد المخزون",
         "orders_menu_title": "نظام استقبال الطلبات وحساب الفاتورة:",
-        "ask_new_order": (
-            "أدخل تفاصيل الطلب في سطر واحد أو أسطر مرتبة بالصيغة التالية:\n"
-            "رقم_المنتج | الكمية | اسم_المشتري_والهاتف_والمنطقة\n"
-            "مثال:\n"
-            "1 | 2 | أحمد - 0550000000 - الوادي"
-        ),
-        "bad_order_format": "صيغة الطلب غير واضحة. استخدم:\nرقم_المنتج | الكمية | اسم_المشتري_والهاتف_والمنطقة",
+        "ask_order_product": "الخطوة 1/3: اختر المنتج بإرسال رقمه أو اسمه (مثال: 2 أو باب خشب):",
+        "ask_order_qty": "الخطوة 2/3: كم الكمية المطلوبة؟ أرسل الرقم فقط (مثال: 1 أو 3):",
+        "ask_order_buyer": "الخطوة 3/3: أرسل اسم المشتري ورقم الهاتف والمنطقة في رسالة واحدة (مثال: إبراهيم 0563995096 نيويورك):",
+        "invalid_order_product": "لم أجد هذا المنتج. أرسل رقمه الصحيح أو اسمه الواضح من القائمة.",
+        "invalid_order_qty": "يرجى إدخال كمية صحيحة أكبر من صفر (مثال: 1 أو 2).",
         "orders_empty": "لا توجد طلبات محفوظة حالياً.",
         "order_created_ok": "تم تسجيل الطلب وحساب الفاتورة بنجاح!",
     },
@@ -216,8 +214,13 @@ TEXTS = {
         "ask_delivery_time": "Send estimated delivery time (e.g., 24-48 hours or 2-5 business days):",
         "saved_ok": "Saved successfully!",
         "products_menu_title": "Product & Price Management:",
-        "ask_add_product": "Send product name and price separated by a dash, e.g.:\nWireless Earbuds - 29.99",
-        "bad_product_format": "Invalid format. Use: Product Name - Price",
+        "ask_add_product": (
+            "Send the product name and price simply, e.g.:\n"
+            "Coffee 2.5\n"
+            "or: Wooden Door - 1255\n"
+            "or write the name on one line and the price on the next."
+        ),
+        "bad_product_format": "Could not read name and price. Try: Coffee 2.5 or Wooden Door - 1255",
         "products_empty": "No products added yet.",
         "ask_edit_price": "Send product number and new price (e.g., 1 34.99):",
         "ask_delete_product": "Send product number to delete (e.g., 1):",
@@ -226,13 +229,11 @@ TEXTS = {
         "in_stock": "In Stock",
         "out_of_stock": "Out of Stock",
         "orders_menu_title": "Orders & Auto-Invoice System:",
-        "ask_new_order": (
-            "Send order details using this format:\n"
-            "Product_Number | Quantity | Buyer_Name_Phone_Location\n"
-            "Example:\n"
-            "1 | 2 | John - +15550199 - New York"
-        ),
-        "bad_order_format": "Invalid order format. Use:\nProduct_Number | Quantity | Buyer_Name_Phone_Location",
+        "ask_order_product": "Step 1/3: Choose the product by sending its number or name (e.g., 2 or Wooden Door):",
+        "ask_order_qty": "Step 2/3: What quantity do you want? Send a number (e.g., 1 or 3):",
+        "ask_order_buyer": "Step 3/3: Send buyer name, phone, and location in one message (e.g., John +15550199 New York):",
+        "invalid_order_product": "Product not found. Send a valid number or name from the list.",
+        "invalid_order_qty": "Please enter a valid quantity greater than 0 (e.g., 1 or 2).",
         "orders_empty": "No orders recorded yet.",
         "order_created_ok": "Order recorded and invoice calculated!",
     },
@@ -297,8 +298,8 @@ TEXTS = {
         "ask_delivery_time": "请输入预计送达时间（例如：24-48小时 或 2-5个工作日）：",
         "saved_ok": "保存成功！",
         "products_menu_title": "商品与价格管理：",
-        "ask_add_product": "请用短横线分隔发送商品名称和价格，例如：\n无线耳机 - 29.99",
-        "bad_product_format": "格式不正确，请使用：商品名称 - 价格",
+        "ask_add_product": "请用简单方式发送商品名称和价格，例如：\n甜点 2.5\n或：木门 - 1255",
+        "bad_product_format": "无法识别名称和价格，请尝试：甜点 2.5 或 木门 - 1255",
         "products_empty": "暂无商品。",
         "ask_edit_price": "请输入商品编号和新价格（例如：1 35.00）：",
         "ask_delete_product": "请输入要删除的商品编号（例如：1）：",
@@ -307,8 +308,11 @@ TEXTS = {
         "in_stock": "有货",
         "out_of_stock": "缺货",
         "orders_menu_title": "订单接收与自动算账：",
-        "ask_new_order": "请按格式发送订单：\n商品编号 | 数量 | 买家姓名电话地区\n示例：\n1 | 2 | 李明 - 13800000000 - 上海",
-        "bad_order_format": "订单格式不正确，请使用：\n商品编号 | 数量 | 买家姓名电话地区",
+        "ask_order_product": "第 1/3 步：发送商品编号或名称选择商品（例如：2）：",
+        "ask_order_qty": "第 2/3 步：请输入数量数字（例如：1 或 3）：",
+        "ask_order_buyer": "第 3/3 步：请在一句话中发送买家姓名、电话和地区：",
+        "invalid_order_product": "未找到该商品，请发送正确的编号或名称。",
+        "invalid_order_qty": "请输入大于 0 的有效数量（例如：1 或 2）。",
         "orders_empty": "暂无已记录订单。",
         "order_created_ok": "订单已记录并自动计算总金额！",
     },
@@ -373,8 +377,8 @@ TEXTS = {
         "ask_delivery_time": "Envía el tiempo estimado de entrega (ej.: 24-48 horas o 2-5 días hábiles):",
         "saved_ok": "¡Guardado correctamente!",
         "products_menu_title": "Gestión de Productos y Precios:",
-        "ask_add_product": "Envía nombre y precio separados por guion, ej.:\nCamiseta básica - 19.99",
-        "bad_product_format": "Formato no válido. Usa: Nombre - Precio",
+        "ask_add_product": "Envía nombre y precio de forma sencilla, ej.:\nDulce 2.5\no: Puerta madera - 1255",
+        "bad_product_format": "No pude leer nombre y precio. Prueba: Dulce 2.5 o Puerta madera - 1255",
         "products_empty": "No hay productos guardados.",
         "ask_edit_price": "Envía el número de producto y el nuevo precio (ej.: 1 24.99):",
         "ask_delete_product": "Envía el número de producto a eliminar (ej.: 1):",
@@ -383,8 +387,11 @@ TEXTS = {
         "in_stock": "Disponible",
         "out_of_stock": "Agotado",
         "orders_menu_title": "Recepción de Pedidos y Cálculo:",
-        "ask_new_order": "Envía el pedido así:\nNum_Producto | Cantidad | Nombre_Tel_Zona\nEjemplo:\n1 | 2 | Carlos - +5255000000 - CDMX",
-        "bad_order_format": "Formato no válido. Usa:\nNum_Producto | Cantidad | Nombre_Tel_Zona",
+        "ask_order_product": "Paso 1/3: Envía el número o nombre del producto (ej.: 2):",
+        "ask_order_qty": "Paso 2/3: ¿Qué cantidad deseas? Envía un número (ej.: 1 o 3):",
+        "ask_order_buyer": "Paso 3/3: Envía nombre, teléfono y zona en un mensaje:",
+        "invalid_order_product": "Producto no encontrado. Envía su número o nombre de la lista.",
+        "invalid_order_qty": "Escribe una cantidad válida mayor que 0 (ej.: 1 o 2).",
         "orders_empty": "No hay pedidos registrados.",
         "order_created_ok": "¡Pedido registrado y total calculado!",
     },
@@ -449,8 +456,8 @@ TEXTS = {
         "ask_delivery_time": "Envoyez le délai de livraison estimé (ex. : 24-48h ou 2-5 jours ouvrés) :",
         "saved_ok": "Enregistré avec succès !",
         "products_menu_title": "Gestion des Produits & Prix :",
-        "ask_add_product": "Envoyez le nom et le prix séparés par un tiret, ex. :\nT-shirt coton - 2500",
-        "bad_product_format": "Format invalide. Utilisez : Nom - Prix",
+        "ask_add_product": "Envoyez le nom et le prix simplement, ex. :\nGâteau 2.5\nou : Porte bois - 1255",
+        "bad_product_format": "Format non reconnu. Essayez : Gâteau 2.5 ou Porte bois - 1255",
         "products_empty": "Aucun produit enregistré.",
         "ask_edit_price": "Envoyez le numéro du produit et le nouveau prix (ex. : 1 3000) :",
         "ask_delete_product": "Envoyez le numéro du produit à supprimer (ex. : 1) :",
@@ -459,8 +466,11 @@ TEXTS = {
         "in_stock": "En stock",
         "out_of_stock": "Rupture",
         "orders_menu_title": "Commandes & Calcul Automatique :",
-        "ask_new_order": "Envoyez la commande ainsi :\nNum_Produit | Quantité | Nom_Tel_Zone\nExemple :\n1 | 2 | Karim - 0660000000 - Alger",
-        "bad_order_format": "Format invalide. Utilisez :\nNum_Produit | Quantité | Nom_Tel_Zone",
+        "ask_order_product": "Étape 1/3 : Envoyez le numéro ou le nom du produit (ex. : 2) :",
+        "ask_order_qty": "Étape 2/3 : Quelle quantité ? Envoyez un chiffre (ex. : 1 ou 3) :",
+        "ask_order_buyer": "Étape 3/3 : Envoyez nom, téléphone et zone en un seul message :",
+        "invalid_order_product": "Produit introuvable. Envoyez son numéro ou nom de la liste.",
+        "invalid_order_qty": "Veuillez saisir une quantité valide supérieure à 0 (ex. : 1 ou 2).",
         "orders_empty": "Aucune commande enregistrée.",
         "order_created_ok": "Commande enregistrée et total calculé !",
     },
@@ -551,9 +561,14 @@ class SubscriptionCore:
                     "lang": default_lang if default_lang in SUPPORTED_LANGUAGES else "ar",
                     "expires_at": exp_date,
                     "state": None,
+                    "draft_order": {},
                     "links": [],
                 }
                 self._save(data)
+            else:
+                if "draft_order" not in data[user_key] or not isinstance(data[user_key]["draft_order"], dict):
+                    data[user_key]["draft_order"] = {}
+                    self._save(data)
             return data[user_key]
 
     def set_lang(self, user_key: str, lang: str) -> dict:
@@ -567,11 +582,15 @@ class SubscriptionCore:
             self._save(data)
             return user
 
-    def set_state(self, user_key: str, state: str | None) -> None:
+    def set_state(self, user_key: str, state: str | None, draft_order: dict | None = None) -> None:
         with self._lock:
             user = self.get_or_create_user(user_key)
             data = self._load()
             user["state"] = state
+            if draft_order is not None:
+                user["draft_order"] = draft_order
+            elif state is None:
+                user["draft_order"] = {}
             data[user_key] = user
             self._save(data)
 
@@ -597,6 +616,7 @@ class SubscriptionCore:
             new_exp = (base_date + timedelta(days=days)).strftime("%Y-%m-%d")
             user["expires_at"] = new_exp
             user["state"] = None
+            user["draft_order"] = {}
             data[user_key] = user
             self._save(data)
             return new_exp
@@ -766,10 +786,24 @@ store_core = StoreCatalogCore(STORE_DATA_FILE)
 # ==============================================================================
 # 7. دوال المساعدة والواجهات والرسائل الإدارية
 # ==============================================================================
+def _normalize_digits(text: str) -> str:
+    arabic_digits = "٠١٢٣٤٥٦٧٨٩"
+    persian_digits = "۰۱۲۳۴۵۶۷۸۹"
+    out = []
+    for ch in text:
+        if ch in arabic_digits:
+            out.append(str(arabic_digits.index(ch)))
+        elif ch in persian_digits:
+            out.append(str(persian_digits.index(ch)))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def _parse_number(val) -> float | None:
     if val is None:
         return None
-    s = str(val).strip().replace(",", ".")
+    s = _normalize_digits(str(val)).strip().replace(",", ".")
     cleaned = "".join(ch for ch in s if ch.isdigit() or ch == ".")
     if not cleaned:
         return None
@@ -783,6 +817,81 @@ def _fmt_num(num: float) -> str:
     if abs(num - round(num)) < 1e-9:
         return str(int(round(num)))
     return f"{num:.2f}".rstrip("0").rstrip(".")
+
+
+def _parse_product_line(line: str) -> tuple[str, str] | None:
+    s = _normalize_digits(line or "").strip()
+    if not s:
+        return None
+
+    # 1) إذا احتوى السطر على فاصل مثل - أو – أو — أو | أو / أو :
+    for sep in (" - ", " – ", " — ", " | ", " / ", " : ", "-", "–", "—", "|", "/", ":"):
+        if sep in s:
+            left, right = s.rsplit(sep, 1)
+            name = left.strip(" _\t")[:100]
+            price_num = _parse_number(right)
+            if name and price_num is not None:
+                return name, _fmt_num(price_num)
+
+    # 2) صيغة بسيطة بدون فاصل: "حلوة 2.5" أو "باب خشب 1255"
+    tokens = s.split()
+    if len(tokens) >= 2:
+        last_num = _parse_number(tokens[-1])
+        if last_num is not None:
+            name = " ".join(tokens[:-1]).strip(" _\t")[:100]
+            if name:
+                return name, _fmt_num(last_num)
+
+    return None
+
+
+def _parse_products_input(text: str) -> list[dict]:
+    items = []
+    lines = [_normalize_digits(ln).strip() for ln in (text or "").splitlines() if ln.strip()]
+    i = 0
+    while i < len(lines):
+        parsed = _parse_product_line(lines[i])
+        if parsed:
+            items.append({"name": parsed[0], "price": parsed[1], "in_stock": True})
+            i += 1
+            continue
+
+        # دعم كتابة الاسم في سطر والسعر في السطر التالي
+        if i + 1 < len(lines):
+            price_num = _parse_number(lines[i + 1])
+            name = lines[i].strip(" _\t")[:100]
+            if name and price_num is not None and _parse_number(name) is None:
+                items.append({"name": name, "price": _fmt_num(price_num), "in_stock": True})
+                i += 2
+                continue
+
+        i += 1
+    return items
+
+
+def _find_product_by_query(products: list[dict], query: str) -> tuple[int, dict] | None:
+    q_norm = _normalize_digits(query or "").strip().lower()
+    if not q_norm:
+        return None
+
+    # البحث بالرقم إذا أدخل المستخدم رقماً صحيحاً
+    if q_norm.isdigit():
+        idx = int(q_norm)
+        if 1 <= idx <= len(products):
+            return idx - 1, products[idx - 1]
+
+    # البحث بالاسم (مطابقة تامة أولاً ثم جزئية)
+    for i, p in enumerate(products):
+        p_name = str(p.get("name", "")).strip().lower()
+        if p_name == q_norm:
+            return i, p
+
+    for i, p in enumerate(products):
+        p_name = str(p.get("name", "")).strip().lower()
+        if q_norm in p_name or p_name in q_norm:
+            return i, p
+
+    return None
 
 
 def get_texts(user_key: str, tg_lang: str | None = None) -> dict:
@@ -982,6 +1091,8 @@ def send_welcome_and_menu(chat_id: int, user_key: str, tg_lang: str | None = Non
         reply_markup=build_main_keyboard(t),
         disable_web_page_preview=True,
     )
+
+
 # ==============================================================================
 # 8. معالجات الأوامر والأزرار والرسائل
 # ==============================================================================
@@ -1234,11 +1345,11 @@ def handle_callbacks(call: types.CallbackQuery) -> None:
             bot.answer_callback_query(call.id)
             bot.send_message(call.message.chat.id, t["products_empty"], reply_markup=build_products_keyboard(lang))
             return
-        core.set_state(user_key, "waiting_new_order")
+        core.set_state(user_key, "waiting_order_product", draft_order={})
         bot.answer_callback_query(call.id)
         bot.send_message(
             call.message.chat.id,
-            f"{format_products_list(store, t)}\n\n{t['ask_new_order']}",
+            f"{format_products_list(store, t)}\n\n{t['ask_order_product']}",
         )
         return
 
@@ -1336,7 +1447,9 @@ def handle_messages(message: types.Message) -> None:
 
     if state == "waiting_delivery_price":
         core.set_state(user_key, None)
-        store = store_core.update_field(user_key, "delivery_price", clean[:30])
+        num_val = _parse_number(clean)
+        val_to_save = _fmt_num(num_val) if num_val is not None else clean[:30]
+        store = store_core.update_field(user_key, "delivery_price", val_to_save)
         bot.send_message(
             message.chat.id,
             f"{t['saved_ok']}\n\n{format_delivery_card(store, t)}",
@@ -1365,20 +1478,7 @@ def handle_messages(message: types.Message) -> None:
         return
 
     if state == "waiting_add_product":
-        parsed_items = []
-        for line in clean.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            sep = " - " if " - " in line else ("-" if "-" in line else None)
-            if not sep:
-                continue
-            parts = line.rsplit(sep, 1)
-            name = parts[0].strip()[:100]
-            price = parts[1].strip()[:30]
-            if name and price:
-                parsed_items.append({"name": name, "price": price, "in_stock": True})
-
+        parsed_items = _parse_products_input(clean)
         if not parsed_items:
             bot.send_message(message.chat.id, t["bad_product_format"])
             return
@@ -1394,12 +1494,13 @@ def handle_messages(message: types.Message) -> None:
         return
 
     if state == "waiting_edit_price":
-        normalized = clean.replace("-", " ").split()
-        if len(normalized) < 2 or not normalized[0].isdigit():
+        normalized = _normalize_digits(clean).replace("-", " ").split()
+        price_num = _parse_number(" ".join(normalized[1:])) if len(normalized) >= 2 else None
+        if len(normalized) < 2 or not normalized[0].isdigit() or price_num is None:
             bot.send_message(message.chat.id, t["bad_product_format"])
             return
         idx = int(normalized[0])
-        new_price = " ".join(normalized[1:])[:30]
+        new_price = _fmt_num(price_num)
         if not store_core.edit_product_price(user_key, idx, new_price):
             bot.send_message(message.chat.id, t["invalid_product_num"])
             return
@@ -1413,10 +1514,11 @@ def handle_messages(message: types.Message) -> None:
         return
 
     if state == "waiting_toggle_stock":
-        if not clean.isdigit():
+        num_str = _normalize_digits(clean).strip()
+        if not num_str.isdigit():
             bot.send_message(message.chat.id, t["invalid_product_num"])
             return
-        idx = int(clean)
+        idx = int(num_str)
         if not store_core.toggle_product_stock(user_key, idx):
             bot.send_message(message.chat.id, t["invalid_product_num"])
             return
@@ -1430,10 +1532,11 @@ def handle_messages(message: types.Message) -> None:
         return
 
     if state == "waiting_delete_product":
-        if not clean.isdigit():
+        num_str = _normalize_digits(clean).strip()
+        if not num_str.isdigit():
             bot.send_message(message.chat.id, t["invalid_product_num"])
             return
-        idx = int(clean)
+        idx = int(num_str)
         if not store_core.delete_product(user_key, idx):
             bot.send_message(message.chat.id, t["invalid_product_num"])
             return
@@ -1446,23 +1549,43 @@ def handle_messages(message: types.Message) -> None:
         )
         return
 
-    if state == "waiting_new_order":
-        parts = [p.strip() for p in clean.split("|")]
-        if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
-            bot.send_message(message.chat.id, t["bad_order_format"])
-            return
-
+    if state == "waiting_order_product":
         store = store_core.get_store(user_key)
         products = store.get("products", [])
-        p_idx = int(parts[0])
-        qty = int(parts[1])
-        buyer_info = parts[2][:250] if len(parts) >= 3 and parts[2] else "-"
+        found = _find_product_by_query(products, clean)
+        if not found:
+            bot.send_message(message.chat.id, t["invalid_order_product"])
+            return
+        prod_idx, _ = found
+        core.set_state(user_key, "waiting_order_qty", draft_order={"product_idx": prod_idx})
+        bot.send_message(message.chat.id, t["ask_order_qty"])
+        return
 
-        if p_idx < 1 or p_idx > len(products) or qty < 1:
-            bot.send_message(message.chat.id, t["bad_order_format"])
+    if state == "waiting_order_qty":
+        qty_num = _parse_number(clean)
+        if qty_num is None or qty_num < 1 or abs(qty_num - round(qty_num)) > 1e-9:
+            bot.send_message(message.chat.id, t["invalid_order_qty"])
+            return
+        draft = dict(user.get("draft_order") or {})
+        draft["qty"] = int(round(qty_num))
+        core.set_state(user_key, "waiting_order_buyer", draft_order=draft)
+        bot.send_message(message.chat.id, t["ask_order_buyer"])
+        return
+
+    if state == "waiting_order_buyer":
+        store = store_core.get_store(user_key)
+        products = store.get("products", [])
+        draft = dict(user.get("draft_order") or {})
+        p_idx = draft.get("product_idx")
+        qty = draft.get("qty")
+
+        if p_idx is None or p_idx < 0 or p_idx >= len(products) or not qty or qty < 1:
+            core.set_state(user_key, "waiting_order_product", draft_order={})
+            bot.send_message(message.chat.id, t["ask_order_product"])
             return
 
-        chosen_prod = products[p_idx - 1]
+        chosen_prod = products[p_idx]
+        buyer_info = clean[:250]
         unit_num = _parse_number(chosen_prod.get("price"))
         del_num = _parse_number(store.get("delivery_price")) or 0.0
         cur = store.get("currency") or "$"
@@ -1517,6 +1640,7 @@ def handle_messages(message: types.Message) -> None:
         return
 
     send_welcome_and_menu(message.chat.id, user_key)
+
 
 # ==============================================================================
 # 9. تشغيل البوت باستمرار
